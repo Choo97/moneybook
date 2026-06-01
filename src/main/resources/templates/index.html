@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moneybook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-sky-50 text-slate-900">
+<main class="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-5 py-8">
+    <header class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-sky-600">Personal Moneybook</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-950">&#44032;&#44228;&#48512; &#49436;&#48708;&#49828;</h1>
+        </div>
+        <a href="/h2-console" class="text-sm text-sky-700 hover:text-sky-950">H2 Console</a>
+    </header>
+
+    <section class="grid gap-4 md:grid-cols-3">
+        <article class="rounded-lg border border-sky-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">&#52509; &#49688;&#51077;</p>
+            <p class="mt-3 text-2xl font-semibold text-sky-600"
+               th:text="${#numbers.formatDecimal(summary.income, 0, 'COMMA', 0, 'POINT')} + '&#50896;'">0&#50896;</p>
+        </article>
+        <article class="rounded-lg border border-sky-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">&#52509; &#51648;&#52636;</p>
+            <p class="mt-3 text-2xl font-semibold text-cyan-700"
+               th:text="${#numbers.formatDecimal(summary.expense, 0, 'COMMA', 0, 'POINT')} + '&#50896;'">0&#50896;</p>
+        </article>
+        <article class="rounded-lg border border-sky-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">&#51092;&#50529;</p>
+            <p class="mt-3 text-2xl font-semibold text-blue-700"
+               th:text="${#numbers.formatDecimal(summary.balance, 0, 'COMMA', 0, 'POINT')} + '&#50896;'">0&#50896;</p>
+        </article>
+    </section>
+
+    <p th:if="${message}" th:text="${message}"
+       class="rounded-md border border-sky-200 bg-sky-100 px-4 py-3 text-sm text-sky-800"></p>
+
+    <section class="grid gap-6 lg:grid-cols-[360px_1fr]">
+        <form th:action="${editing} ? @{/transactions/{id}(id=${editId})} : @{/transactions}" th:object="${transactionForm}" method="post"
+              class="rounded-lg border border-sky-100 bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+                <h2 th:if="${editing}" class="text-lg font-semibold text-slate-950">&#45236;&#50669; &#49688;&#51221;</h2>
+                <h2 th:unless="${editing}" class="text-lg font-semibold text-slate-950">&#45236;&#50669; &#52628;&#44032;</h2>
+                <a th:if="${editing}" href="/"
+                   class="rounded-md border border-sky-200 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-50">
+                    &#52712;&#49548;
+                </a>
+            </div>
+
+            <div class="mt-5 space-y-4">
+                <label class="block">
+                    <span class="text-sm text-slate-600">&#44396;&#48516;</span>
+                    <select th:field="*{type}"
+                            class="mt-1 w-full rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:bg-white">
+                        <option value="INCOME">&#49688;&#51077;</option>
+                        <option value="EXPENSE">&#51648;&#52636;</option>
+                    </select>
+                </label>
+
+                <label class="block">
+                    <span class="text-sm text-slate-600">&#45236;&#50857;</span>
+                    <input th:field="*{title}" type="text" placeholder="Lunch"
+                           class="mt-1 w-full rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:bg-white">
+                    <span th:errors="*{title}" class="mt-1 block text-xs text-rose-500"></span>
+                </label>
+
+                <label class="block">
+                    <span class="text-sm text-slate-600">&#52852;&#53580;&#44256;&#47532;</span>
+                    <input th:field="*{category}" type="text" placeholder="Food"
+                           class="mt-1 w-full rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:bg-white">
+                    <span th:errors="*{category}" class="mt-1 block text-xs text-rose-500"></span>
+                </label>
+
+                <label class="block">
+                    <span class="text-sm text-slate-600">&#44552;&#50529;</span>
+                    <input th:field="*{amount}" type="number" min="1" step="1" placeholder="12000"
+                           class="mt-1 w-full rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:bg-white">
+                    <span th:errors="*{amount}" class="mt-1 block text-xs text-rose-500"></span>
+                </label>
+
+                <label class="block">
+                    <span class="text-sm text-slate-600">&#45216;&#51676;</span>
+                    <input th:field="*{transactionDate}" type="date"
+                           class="mt-1 w-full rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:bg-white">
+                    <span th:errors="*{transactionDate}" class="mt-1 block text-xs text-rose-500"></span>
+                </label>
+            </div>
+
+            <button type="submit"
+                    class="mt-6 w-full rounded-md bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-600">
+                <span th:if="${editing}">&#49688;&#51221;&#54616;&#44592;</span>
+                <span th:unless="${editing}">&#52628;&#44032;&#54616;&#44592;</span>
+            </button>
+        </form>
+
+        <section class="rounded-lg border border-sky-100 bg-white shadow-sm">
+            <div class="border-b border-sky-100 px-5 py-4">
+                <h2 class="text-lg font-semibold text-slate-950">&#52572;&#44540; &#45236;&#50669;</h2>
+            </div>
+
+            <div th:if="${#lists.isEmpty(transactions)}" class="px-5 py-12 text-center text-sm text-slate-500">
+                &#50500;&#51649; &#46321;&#47197;&#46108; &#45236;&#50669;&#51060; &#50630;&#49845;&#45768;&#45796;.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(transactions)}" class="overflow-x-auto">
+                <table class="w-full min-w-[640px] text-left text-sm">
+                    <thead class="bg-sky-100 text-sky-900">
+                    <tr>
+                        <th class="px-5 py-3 font-medium">&#45216;&#51676;</th>
+                        <th class="px-5 py-3 font-medium">&#44396;&#48516;</th>
+                        <th class="px-5 py-3 font-medium">&#45236;&#50857;</th>
+                        <th class="px-5 py-3 font-medium">&#52852;&#53580;&#44256;&#47532;</th>
+                        <th class="px-5 py-3 text-right font-medium">&#44552;&#50529;</th>
+                        <th class="px-5 py-3 text-right font-medium">&#44288;&#47532;</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-sky-100">
+                    <tr th:each="transaction : ${transactions}" class="hover:bg-sky-50">
+                        <td class="px-5 py-4 text-slate-600" th:text="${transaction.transactionDate}">2026-05-31</td>
+                        <td class="px-5 py-4">
+                            <span th:if="${transaction.type.name() == 'INCOME'}"
+                                  class="rounded-full bg-sky-100 px-2 py-1 text-xs font-medium text-sky-700">&#49688;&#51077;</span>
+                            <span th:if="${transaction.type.name() == 'EXPENSE'}"
+                                  class="rounded-full bg-cyan-100 px-2 py-1 text-xs font-medium text-cyan-700">&#51648;&#52636;</span>
+                        </td>
+                        <td class="px-5 py-4 font-medium text-slate-950" th:text="${transaction.title}">Lunch</td>
+                        <td class="px-5 py-4 text-slate-600" th:text="${transaction.category}">Food</td>
+                        <td class="px-5 py-4 text-right font-semibold"
+                            th:classappend="${transaction.type.name() == 'INCOME'} ? ' text-sky-600' : ' text-cyan-700'"
+                            th:text="${#numbers.formatDecimal(transaction.amount, 0, 'COMMA', 0, 'POINT')} + '&#50896;'">12,000&#50896;</td>
+                        <td class="px-5 py-4 text-right">
+                            <a th:href="@{/transactions/{id}/edit(id=${transaction.id})}"
+                               class="rounded-md border border-sky-200 px-3 py-1.5 text-xs font-medium text-sky-700 hover:bg-sky-50">
+                                &#49688;&#51221;
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>
